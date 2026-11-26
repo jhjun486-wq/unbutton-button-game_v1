@@ -26,8 +26,8 @@
 html,
 body{
   margin:0;
-  background:#090909;
-  color:#f7f7f7;
+  background:#10234B;
+  color:#F7F9FF;
   font-family:"Galmuri11","Courier New",monospace;
   image-rendering:pixelated;
 }
@@ -63,7 +63,7 @@ input{
   letter-spacing:.12em;
   font-size:13px;
   margin-bottom:22px;
-  color:#f7f7f7;
+  color:#F7F9FF;
   text-transform:uppercase;
 }
 
@@ -73,9 +73,9 @@ input{
   line-height:1;
   font-weight:900;
   letter-spacing:-.08em;
-  color:#ff3340;
+  color:#F7F9FF;
   white-space:nowrap;
-  text-shadow:4px 4px 0 #4d1115;
+  text-shadow:4px 4px 0 #3156A8;
 }
 
 .sub{
@@ -83,19 +83,19 @@ input{
   line-height:1.7;
   margin:28px 0 30px;
   font-weight:700;
-  color:#f7f7f7;
+  color:#F7F9FF;
 }
 
 /* 버튼 */
 .btn{
-  border:3px solid #f7f7f7;
-  background:#f7f7f7;
-  color:#090909;
+  border:3px solid #F7F9FF;
+  background:#F7F9FF;
+  color:#10234B;
   padding:15px 20px;
   border-radius:0;
   cursor:pointer;
   font-weight:900;
-  box-shadow:5px 5px 0 #ff3340;
+  box-shadow:5px 5px 0 #4169C9;
   transition:
     transform .08s,
     box-shadow .08s;
@@ -103,7 +103,7 @@ input{
 
 .btn:hover{
   transform:translate(2px,2px);
-  box-shadow:3px 3px 0 #ff3340;
+  box-shadow:3px 3px 0 #4169C9;
 }
 
 .btn:active{
@@ -111,25 +111,31 @@ input{
   box-shadow:none;
 }
 
+.btn:disabled{
+  opacity:.6;
+  cursor:wait;
+  transform:none;
+}
+
 .btn.alt{
   background:transparent;
-  color:#f7f7f7;
+  color:#F7F9FF;
 }
 
 /* 입력창 */
 .input{
   width:100%;
-  border:3px solid #f7f7f7;
-  background:#111;
-  color:#f7f7f7;
+  border:3px solid #F7F9FF;
+  background:#FFFFFF;
+  color:#10234B;
   padding:15px;
   border-radius:0;
   outline:none;
 }
 
 .input:focus{
-  border-color:#ff3340;
-  box-shadow:4px 4px 0 #ff3340;
+  border-color:#4169C9;
+  box-shadow:4px 4px 0 #4169C9;
 }
 
 .field{
@@ -148,7 +154,7 @@ input{
   justify-content:space-between;
   font-weight:900;
   margin-bottom:12px;
-  color:#ff3340;
+  color:#4169C9;
   font-size:16px;
 }
 
@@ -157,28 +163,39 @@ input{
   position:relative;
   height:62vh;
   min-height:420px;
-  border:4px solid #f7f7f7;
-  background:#f7f7f7;
+  border:4px solid #F7F9FF;
+  background:#EEF3FF;
   border-radius:0;
   overflow:hidden;
-  box-shadow:8px 8px 0 #ff3340;
+  box-shadow:8px 8px 0 #4169C9;
 }
 
-/* 단추 */
+/* 이미지 단추 */
 .dot{
   position:absolute;
-  width:44px;
-  height:44px;
-  border:3px solid #090909;
-  background:#ff3340;
-  border-radius:50%;
-  cursor:pointer;
-  font-weight:900;
+  width:56px;
+  height:56px;
+  border:0;
   padding:0;
-  box-shadow:4px 4px 0 #090909;
-  transition:
-    transform .06s,
-    box-shadow .06s;
+  border-radius:0;
+  background-color:transparent;
+  background-image:url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAEBElEQVR4Xu3dsWpUQRTG8SgWghJEZQsVSZFC8gBBrIJVsLSwSJHKQizEJ0jhE4iFWFtYWIiVpJJUQUKKEHRJkSJItFgUJNhrKfeIczjMzM6s3/9XZndz7+79mHPu3Luzc3MAAEDRqVl70/Oj27963ueTyfuZ+kxP9/xhoj4CII4AiGter6I1/e7Dl10fsjfP10P717pnYAQQRwDEEQBxU+8BvJrfe42POtjbHbxkvP0s+S+m3RMwAogjAOIIgLgztd+/rfm2xj+4dzW5Cy9ef0k+vvnqSe23kLS6thHa/tKtR8nnj7fnBtc6avcEjADiCIA4AiCu+DxAtObn1vj5S4tND+HJ98Pk9heW7mTtn503KN0TMAKIIwDiCIC47B4gt+Z75/Gta7zn7LmLyadMPu8U7RFK9wSMAOIIgDgCIC7cA6jXfMvrAazeegJGAHEEQBwBEOfeD+Ddw+eZ9fP83Jpvja4vD/5ke4Kj8bvB49FrCfZ4edcOGAHEEQBxBECc2wNY3n373vX92nP70fPy1ryewGPvMfS+d2AxAogjAOIIgLhwD+Cx5/2la/7xp/T6AIvLj71dzHK48zT5+tzt257Azgucv3Ata//pATBACRBHAMT91QN41/unzav5lq3R9ze2Bk/Z2nwbegteza+9/ajRwop9SfK7howA4giAOAIgLnseoPZ5///u8pUbybdoHx9/GM6D5M4LMAKIIwDiCIC47B6gNHs9386te+fluef9VuntezV/2hgBxBEAcQRAXHc9gMfWeCs61x/VevulMQKIIwDiCIC4mesBatd4T+vtl8YIII4AiCMA4giAOAIgjgCIIwDiCIA4AiCOAIgjAOJm7lqAd09g7vfzPa23XxojgDgCII4AiGveA3jr+nk11+p9fYCP+wddRY4RQBwBEEcAxGX3AKtrG4OP0K4XYNe9Q0zp9QAsRgBxBEAcARDn/m5gdN3A2j2ANy9Qen0Ab57BstvPPe+P9gCTo+G6iPxmEJIoAeIIgLjwPMDB3m7yI7O/c2fXu8+dF2j9/Xxv+9Ou+bkYAcQRAHEEQFx4HsCyv1tn2R7Ayu0JrN7W4fPY83zLWwvYnvdbzAOAeQD8Gz2AOLcHsOy1Aa8HqN0TqNV8Kzr3bzECiCMA4giAuHAP0FtP0HsPkHueX7rm0wNggBIgjgCIy+4BSvcE0XmDpZvrTQ9h6Rpfu+bTA4AeAH/QA4gr3gOU7gm+fd1PHqKfP46Tj9fmXa+Pyp3bj2IEEEcAxBEAcdV7AK8nsOz9BV4PMGty7+ErjRFAHAEQRwDETb0HiPYE1mhhpetD5tV4y7tvvzZGAHEEQBwBENe8B4iy30voTeuaHsUIII4AiCMAAAAAgn4DU/JKdeinbocAAAAASUVORK5CYII=");
+  background-position:center;
+  background-repeat:no-repeat;
+  background-size:contain;
+  image-rendering:pixelated;
+  cursor:pointer;
+  filter:drop-shadow(3px 4px 0 #10234B);
+  transition:transform .06s, filter .06s;
+}
+
+.dot:hover{
+  transform:scale(1.06);
+}
+
+.dot:active{
+  transform:scale(.92);
+  filter:drop-shadow(1px 2px 0 #10234B);
 }
 
 .dot:active{
@@ -194,7 +211,7 @@ input{
 .rank{
   display:flex;
   justify-content:space-between;
-  border-bottom:2px solid #f7f7f7;
+  border-bottom:2px solid #F7F9FF;
   padding:12px 0;
   font-weight:700;
 }
@@ -202,12 +219,12 @@ input{
 /* 1위 + 2위 빨간색 */
 .rank:nth-child(1),
 .rank:nth-child(2){
-  color:#ff3340;
+  color:#4169C9;
 }
 
 .small{
   font-size:12px;
-  color:#aaa;
+  color:#B9C8E8;
 }
 
 .check{
@@ -220,13 +237,13 @@ input{
 }
 
 .check input{
-  accent-color:#ff3340;
+  accent-color:#4169C9;
   width:16px;
   height:16px;
 }
 
 .error{
-  color:#ff7b83;
+  color:#4169C9;
   font-size:13px;
   min-height:20px;
   font-weight:700;
@@ -234,7 +251,7 @@ input{
 
 .link{
   margin-top:18px;
-  color:#f7f7f7;
+  color:#F7F9FF;
   text-decoration:underline;
   cursor:pointer;
 }
@@ -454,9 +471,7 @@ h2{
     class="error"
   ></div>
 
-  <button
-    class="btn"
-    onclick="submitScore()"
+  <button id="submitButton" class="btn" onclick="submitScore()"
   >
     기록 등록
   </button>
@@ -801,90 +816,73 @@ function finish(){
 
 async function submitScore(){
 
-  /*
-    BGM을 끄지 않음.
-  */
-
+  /* BGM은 계속 재생 */
 
   const email =
     $('email')
       .value
-      .trim();
-
+      .trim()
+      .toLowerCase();
 
   $('infoError').textContent = '';
 
-
-  /* 이메일 확인 */
-
+  /* 이메일 형식 확인 */
   if(
-    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/
-      .test(email)
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
   ){
-
     $('infoError').textContent =
       '이메일을 정확히 입력해주세요.';
-
+    $('email').focus();
     return;
-
   }
-
 
   /* 개인정보 동의 확인 */
-
   if(!$('consent').checked){
-
     $('infoError').textContent =
       '개인정보 수집 및 이용에 동의해주세요.';
-
     return;
-
   }
 
+  $('infoError').textContent = '기록 등록 중...';
 
-  $('infoError').textContent =
-    '등록 중...';
+  const submitButton = $('submitButton');
+  if(submitButton) submitButton.disabled = true;
 
+  try {
+    /*
+      이메일 하나당 최고 기록 하나만 유지.
+      중복 방지와 기록 비교는 Supabase RPC에서 처리.
+    */
+    const { data, error } = await sb.rpc('submit_score', {
+      p_nickname: nickname,
+      p_email: email,
+      p_seconds: record
+    });
 
-  /* Supabase 저장 */
+    if(error) throw error;
 
-  const {error} =
-    await sb
-      .from('scores')
-      .insert({
+    if(data === 'kept'){
+      $('infoError').textContent =
+        '기존 최고 기록이 더 빨라 기록을 유지했어요.';
+    } else if(data === 'updated'){
+      $('infoError').textContent =
+        '최고 기록을 갱신했어요!';
+    } else {
+      $('infoError').textContent =
+        '기록이 등록됐어요!';
+    }
 
-        nickname,
+    await showLeaderboard();
 
-        email,
-
-        seconds: record,
-
-        consent_at:
-          new Date().toISOString()
-
-      });
-
-
-  /* 오류 */
-
-  if(error){
+  } catch(error) {
+    console.error('기록 등록 오류:', error);
 
     $('infoError').textContent =
-      '등록에 실패했습니다. 잠시 후 다시 시도해주세요.';
-
-    console.error(error);
-
-    return;
-
+      '기록 등록에 실패했습니다. Supabase 프로젝트와 설정을 확인해주세요.';
+  } finally {
+    if(submitButton) submitButton.disabled = false;
   }
-
-
-  /* 랭킹 */
-
-  showLeaderboard();
-
 }
-
 
 /* =========================
    LEADERBOARD
