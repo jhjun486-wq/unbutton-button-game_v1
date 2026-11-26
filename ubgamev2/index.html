@@ -426,13 +426,13 @@ h2{
     RECORD SAVED
   </div>
 
-  <h2 style="color:#fff">
-    기록이 완성됐어요.
+  <h2 id="myRecord" style="color:#fff">
+    0.00초
   </h2>
 
   <p class="sub">
-    최고 기록에 등록하려면<br>
-    이메일을 입력해주세요.
+    랭킹 등록을 위해 이메일을 입력하세요!<br>
+    TOP 3 플레이어에게 리워드가 지급됩니다
   </p>
 
   <div class="field">
@@ -462,6 +462,7 @@ h2{
     <span>
       개인정보 수집 및 이용에 동의합니다.
       기록 확인 및 이벤트 안내를 위해 이메일을 수집합니다.
+      (이벤트 종료 후 즉시 파기)
     </span>
 
   </label>
@@ -794,6 +795,10 @@ function finish(){
 
   $('timer').textContent =
     record.toFixed(2) + 's';
+
+  // 게임 종료 화면에 플레이어의 실제 기록 표시
+  $('myRecord').textContent =
+    nickname + '님의 기록: ' + record.toFixed(2) + '초';
 
 
   /*
