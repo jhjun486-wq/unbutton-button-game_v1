@@ -1,1 +1,138 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>UNBUTTON Admin</title><style>*{box-sizing:border-box}body{margin:0;background:#f4eadb;color:#111;font-family:Arial,"Noto Sans KR",sans-serif}.wrap{max-width:900px;margin:auto;padding:24px 18px}.box{background:#fff;border:2px solid #111;border-radius:16px;padding:18px;margin-top:16px}.input{width:100%;padding:13px;border:2px solid #111;border-radius:10px}.btn{margin-top:10px;border:2px solid #111;background:#111;color:#fff;padding:13px 18px;border-radius:999px;font-weight:800}table{width:100%;border-collapse:collapse;margin-top:16px}th,td{padding:10px 6px;border-bottom:1px solid #bbb;text-align:left;font-size:13px}.err{color:#b00020;margin-top:10px}</style></head><body><div class="wrap"><h1>UNBUTTON ADMIN</h1><div class="box"><p>Supabase 관리자 계정으로 로그인하세요.</p><input id="email" class="input" placeholder="관리자 이메일" type="email"><br><br><input id="password" class="input" placeholder="비밀번호" type="password"><button class="btn" onclick="login()">로그인</button><div id="msg" class="err"></div></div><div id="data" class="box" style="display:none"><button class="btn" onclick="load()">새로고침</button><div id="table"></div></div></div><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>const sb=supabase.createClient('https://odocufrmybizooxecphn.supabase.co','sb_publishable_XZGCRCDVWLB-96_NpZQ3sw_3aiD-YhI');async function login(){const {error}=await sb.auth.signInWithPassword({email:email.value,password:password.value});if(error){msg.textContent='로그인 실패: '+error.message;return}msg.textContent='';data.style.display='block';load()}async function load(){const {data,error}=await sb.from('scores').select('nickname,email,seconds,consent_at').order('seconds',{ascending:true});if(error){table.innerHTML='<div class="err">불러오기 실패</div>';return}table.innerHTML='<table><thead><tr><th>순위</th><th>닉네임</th><th>이메일</th><th>기록</th><th>동의 시각</th></tr></thead><tbody>'+data.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.nickname)}</td><td>${esc(r.email)}</td><td>${Number(r.seconds).toFixed(2)}s</td><td>${esc(r.consent_at)}</td></tr>`).join('')+'</tbody></table>'}function esc(s){return String(s).replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]))}</script></body></html>
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UNBUTTON Admin</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4eadb;color:#111;font-family:Arial,"Noto Sans KR",sans-serif}
+.wrap{max-width:1100px;margin:auto;padding:24px 18px}
+.box{background:#fff;border:2px solid #111;border-radius:16px;padding:18px;margin-top:16px}
+.input{width:100%;padding:13px;border:2px solid #111;border-radius:10px}
+.btn{margin:5px 6px 5px 0;border:2px solid #111;background:#111;color:#fff;padding:11px 16px;border-radius:999px;font-weight:800;cursor:pointer}
+.btn.secondary{background:#fff;color:#111}
+.btn.danger{background:#b00020;border-color:#b00020}
+table{width:100%;border-collapse:collapse;margin-top:16px}
+th,td{padding:10px 6px;border-bottom:1px solid #bbb;text-align:left;font-size:13px;overflow-wrap:anywhere}
+.err{color:#b00020;margin-top:10px;white-space:pre-wrap}
+.ok{color:#176b35;margin-top:10px}
+.muted{color:#666;font-size:13px}
+.table-wrap{overflow-x:auto}
+h1{margin-top:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>UNBUTTON ADMIN</h1>
+<div class="box" id="loginBox">
+<p>Supabase 관리자 계정으로 로그인하세요.</p>
+<input id="email" class="input" placeholder="관리자 이메일" type="email" autocomplete="username">
+<br><br>
+<input id="password" class="input" placeholder="비밀번호" type="password" autocomplete="current-password">
+<button class="btn" id="loginBtn" onclick="login()">로그인</button>
+<div id="msg" class="err"></div>
+</div>
+
+<div id="data" class="box" style="display:none">
+<div>
+<strong id="who"></strong>
+<button class="btn secondary" onclick="loadScores()">새로고침</button>
+<button class="btn secondary" onclick="logout()">로그아웃</button>
+</div>
+<p class="muted">게임 기록 전체 목록입니다. 삭제는 복구할 수 없으니 삭제 전 닉네임과 기록을 확인하세요.</p>
+<div id="status" class="err"></div>
+<div id="table" class="table-wrap"></div>
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const sb = supabase.createClient(
+  'https://odocufrmybizooxecphn.supabase.co',
+  'sb_publishable_XZGCRCDVWLB-96_NpZQ3sw_3aiD-YhI'
+);
+const $ = id => document.getElementById(id);
+
+function esc(value){
+  return String(value ?? '').replace(/[&<>'"]/g,c=>({
+    '&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'
+  }[c]));
+}
+
+async function checkAdmin(){
+  const {data:{user}, error:userError} = await sb.auth.getUser();
+  if(userError || !user) throw new Error('로그인 세션을 확인할 수 없습니다. 다시 로그인해 주세요.');
+  const {data, error} = await sb.from('admin_users')
+    .select('user_id').eq('user_id',user.id).maybeSingle();
+  if(error) throw new Error('관리자 권한 확인 실패: '+error.message);
+  if(!data) throw new Error('이 계정은 관리자 권한이 없습니다.');
+  return user;
+}
+
+async function login(){
+  $('msg').textContent = '';
+  $('loginBtn').disabled = true;
+  try{
+    const {error} = await sb.auth.signInWithPassword({
+      email:$('email').value.trim(),
+      password:$('password').value
+    });
+    if(error) throw new Error('로그인 실패: '+error.message);
+    const user = await checkAdmin();
+    $('loginBox').style.display='none';
+    $('data').style.display='block';
+    $('who').textContent='관리자: '+(user.email || '');
+    await loadScores();
+  }catch(e){
+    $('msg').textContent=e.message || String(e);
+    await sb.auth.signOut();
+  }finally{
+    $('loginBtn').disabled=false;
+  }
+}
+
+async function loadScores(){
+  $('status').textContent='기록을 불러오는 중...';
+  $('table').innerHTML='';
+  try{
+    await checkAdmin();
+    const {data,error} = await sb.from('scores')
+      .select('id,nickname,email,seconds,consent_at,created_at')
+      .order('seconds',{ascending:true});
+    if(error) throw error;
+    $('status').textContent=`총 ${data.length}개의 게임 기록`;
+    $('table').innerHTML = '<table><thead><tr><th>순위</th><th>닉네임</th><th>이메일</th><th>기록</th><th>동의 시각</th><th>등록 시각</th><th>관리</th></tr></thead><tbody>'+
+      data.map((r,i)=>`<tr>
+        <td>${i+1}</td><td>${esc(r.nickname)}</td><td>${esc(r.email)}</td>
+        <td>${Number(r.seconds).toFixed(2)}s</td>
+        <td>${esc(r.consent_at)}</td><td>${esc(r.created_at)}</td>
+        <td><button class="btn danger" onclick="deleteScore(${Number(r.id)})">삭제</button></td>
+      </tr>`).join('')+'</tbody></table>';
+  }catch(e){
+    $('status').textContent='불러오기 실패: '+(e.message || String(e));
+  }
+}
+
+async function deleteScore(id){
+  if(!Number.isFinite(id) || !confirm(`기록 ID ${id}를 삭제할까요?\n삭제한 기록은 복구할 수 없습니다.`)) return;
+  $('status').textContent='삭제 중...';
+  const {error} = await sb.from('scores').delete().eq('id',id);
+  if(error){
+    $('status').textContent='삭제 실패: '+error.message;
+    return;
+  }
+  $('status').textContent='기록을 삭제했습니다.';
+  await loadScores();
+}
+
+async function logout(){
+  await sb.auth.signOut();
+  $('data').style.display='none';
+  $('loginBox').style.display='block';
+  $('password').value='';
+  $('msg').textContent='로그아웃했습니다.';
+}
+</script>
+</body>
+</html>
