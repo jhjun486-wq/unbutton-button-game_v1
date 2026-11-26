@@ -217,10 +217,11 @@ input{
 }
 
 /* TOP 3 랭킹 강조 */
-.rank:nth-child(1),
-.rank:nth-child(2),
-.rank:nth-child(3){
-  color:#4169C9;
+/* TOP 3 랭킹 강조 */
+#board .rank:nth-child(-n+3),
+#board .rank:nth-child(-n+3) span,
+#board .rank:nth-child(-n+3) b{
+  color:#4169C9 !important;
 }
 
 .small{
