@@ -180,6 +180,17 @@ html.playing body{
   overscroll-behavior:none;
 }
 
+/* 게임 중에는 페이지 자체를 화면에 고정 */
+html.playing body{
+  position:fixed;
+  top:0;
+  right:0;
+  bottom:0;
+  left:0;
+  width:100%;
+  min-height:0;
+}
+
 html.playing #game,
 html.playing #game *{
   touch-action:none;
@@ -455,6 +466,9 @@ h2{
   <div
     id="arena"
     class="arena"
+    data-version="lock-2"
+    role="group"
+    aria-label="게임판 lock-2"
   ></div>
 
 </section>
@@ -693,7 +707,66 @@ function go(id){
 }
 
 
-/* 게임 중 손가락이 밀려도 화면이 따라 움직이지 않게 함 (iOS 대응) */
+/* 게임 중 화면 고정 (iOS 대응)
+   게임 화면의 터치를 스크롤로 넘기지 않고,
+   손을 뗄 때 처음 누른 단추를 직접 클릭 처리함.
+   마우스 클릭은 기존 방식 그대로 동작. */
+
+const pressed = new Map();
+
+function lockTouch(e){
+
+  if(
+    !document.documentElement
+      .classList.contains('playing')
+  ){
+    pressed.clear();
+    return;
+  }
+
+  if(e.cancelable) e.preventDefault();
+
+  for(const t of e.changedTouches){
+
+    if(e.type === 'touchstart'){
+
+      const dot =
+        t.target.closest &&
+        t.target.closest('.dot');
+
+      if(dot) pressed.set(t.identifier, dot);
+
+    } else if(e.type !== 'touchmove'){
+
+      const dot =
+        pressed.get(t.identifier);
+
+      pressed.delete(t.identifier);
+
+      if(
+        e.type === 'touchend' &&
+        dot &&
+        dot.isConnected
+      ){
+        dot.click();
+      }
+
+    }
+
+  }
+
+}
+
+['touchstart','touchmove','touchend','touchcancel']
+  .forEach(type =>
+    $('game').addEventListener(
+      type,
+      lockTouch,
+      { passive:false }
+    )
+  );
+
+/* 게임판 바깥 여백을 밀어도 움직이지 않게 함 */
 
 document.addEventListener(
   'touchmove',
