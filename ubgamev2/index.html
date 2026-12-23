@@ -930,8 +930,7 @@ async function showLeaderboard(){
         {
           ascending:true
         }
-      )
-      .limit(10);
+      );
 
 
   /* 오류 */
@@ -968,10 +967,36 @@ async function showLeaderboard(){
   }
 
 
-  /* 랭킹 표시 */
+  /* 아티스트 3명을 상단에 고정하고, 각 그룹 안에서는 기록순 정렬 */
+
+  const artistNicknames = new Set([
+    'megaspeedjun',
+    'megaspeedkyo',
+    'betheblue'
+  ]);
+
+  const sortedData = [...data].sort((a, b) => {
+
+    const aArtist = artistNicknames.has(
+      String(a.nickname ?? '').trim().toLowerCase()
+    );
+
+    const bArtist = artistNicknames.has(
+      String(b.nickname ?? '').trim().toLowerCase()
+    );
+
+    if (aArtist !== bArtist) {
+      return aArtist ? -1 : 1;
+    }
+
+    return Number(a.seconds) - Number(b.seconds);
+
+  });
+
+  /* TOP 10 표시 */
 
   $('board').innerHTML =
-    data.map((r,i) => `
+    sortedData.slice(0, 10).map((r,i) => `
 
       <div class="rank">
 
