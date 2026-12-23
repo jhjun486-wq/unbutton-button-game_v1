@@ -173,6 +173,32 @@ input{
   box-shadow:8px 8px 0 #4169C9;
 }
 
+/* 게임 중 화면 스크롤 잠금 (go()에서 game 화면일 때만 적용) */
+html.playing,
+html.playing body{
+  overflow:hidden;
+  overscroll-behavior:none;
+}
+
+html.playing #game,
+html.playing #game *{
+  touch-action:none;
+  -webkit-user-select:none;
+  user-select:none;
+}
+
+/* 스크롤이 잠겨도 게임판 전체가 보이도록 화면 높이에 맞춤 */
+@supports (height:100dvh){
+  html.playing #game{
+    min-height:calc(100dvh - 48px);
+  }
+
+  html.playing .arena{
+    height:min(62vh, calc(100dvh - 100px));
+    min-height:min(420px, calc(100dvh - 100px));
+  }
+}
+
 /* 이미지 단추 */
 .dot{
   position:absolute;
@@ -644,7 +670,48 @@ function go(id){
 
   $(id).classList.add('active');
 
+
+  /* 게임 화면에서만 스크롤 잠금 */
+
+  const playing =
+    id === 'game';
+
+  document.documentElement
+    .classList.toggle('playing', playing);
+
+  if(playing){
+
+    /* 닉네임 키보드를 닫고 화면을 맨 위로 맞춤 */
+    if(document.activeElement){
+      document.activeElement.blur();
+    }
+
+    window.scrollTo(0, 0);
+
+  }
+
 }
+
+
+/* 게임 중 손가락이 밀려도 화면이 따라 움직이지 않게 함 (iOS 대응) */
+
+document.addEventListener(
+  'touchmove',
+  e => {
+
+    if(
+      e.cancelable &&
+      document.documentElement
+        .classList.contains('playing')
+    ){
+      e.preventDefault();
+    }
+
+  },
+  {
+    passive:false
+  }
+);
 
 
 /* =========================
