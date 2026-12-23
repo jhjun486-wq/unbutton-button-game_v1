@@ -219,12 +219,16 @@ input{
   font-weight:700;
 }
 
-/* TOP 3 랭킹 강조 */
-/* TOP 3 랭킹 강조 */
-#board .rank:nth-child(-n+3),
-#board .rank:nth-child(-n+3) span,
-#board .rank:nth-child(-n+3) b{
+/* 실제 순위 TOP 3 강조 */
+#board .rank.top3,
+#board .rank.top3 span,
+#board .rank.top3 b{
   color:#4169C9 !important;
+}
+
+/* 상단 고정 아티스트와 일반 랭킹 구분선 */
+#board .rank.pinned-last{
+  border-bottom-width:6px;
 }
 
 .small{
@@ -928,7 +932,9 @@ async function showLeaderboard(){
       .order(
         'is_artist',
         {
-          ascending:false
+          ascending:false,
+          /* is_artist가 비어 있는(null) 기록이 맨 위로 올라오는 것을 방지 */
+          nullsFirst:false
         }
       )
       .order(
@@ -973,18 +979,45 @@ async function showLeaderboard(){
   }
 
 
-  /* Supabase에서 이메일 기준으로 정렬된 결과를 그대로 표시 */
+  /*
+    1) 전체 기록을 빠른 순으로 정렬해 실제 순위를 매김
+    2) 아티스트(is_artist = true)는 실제 순위 그대로 상단에 고정
+    3) 그 아래에는 실제 순위 10위 안의 일반 참가자를 표시
+    아티스트 판별은 Supabase에서 이메일 기준으로 처리하며,
+    이메일은 이 페이지로 전달되지 않음.
+  */
 
-  /* TOP 10 표시 */
+  const ranked =
+    [...data]
+      .sort((a,b) =>
+        Number(a.seconds) - Number(b.seconds)
+      )
+      .map((r,i) => ({
+        ...r,
+        place: i + 1
+      }));
+
+  const artists =
+    ranked.filter(r =>
+      r.is_artist === true
+    );
+
+  const others =
+    ranked.filter(r =>
+      r.is_artist !== true &&
+      r.place <= 10
+    );
+
 
   $('board').innerHTML =
-    data.slice(0, 10).map((r,i) => `
+    [...artists, ...others].map((r,i) => `
 
-      <div class="rank">
+      <div class="rank${r.place <= 3 ? ' top3' : ''}${i === artists.length - 1 ? ' pinned-last' : ''}">
 
         <span>
-          ${i+1}.
+          ${r.place}.
           ${escapeHtml(r.nickname)}
+          ${r.is_artist === true ? '<small class="small">ARTIST</small>' : ''}
         </span>
 
         <b>
