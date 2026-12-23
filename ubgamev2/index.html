@@ -923,7 +923,19 @@ async function showLeaderboard(){
     await sb
       .from('leaderboard')
       .select(
-        'nickname,seconds'
+        'nickname,seconds,is_artist'
+      )
+      .order(
+        'is_artist',
+        {
+          ascending:false
+        }
+      )
+      .order(
+        'seconds',
+        {
+          ascending:true
+        }
       );
 
 
@@ -961,7 +973,7 @@ async function showLeaderboard(){
   }
 
 
-  /* Supabase에서 이메일 기준으로 정렬된 TOP 10을 그대로 표시 */
+  /* Supabase에서 이메일 기준으로 정렬된 결과를 그대로 표시 */
 
   /* TOP 10 표시 */
 
