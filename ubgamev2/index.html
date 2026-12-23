@@ -220,15 +220,27 @@ input{
 }
 
 /* 실제 순위 TOP 3 강조 */
-#board .rank.top3,
-#board .rank.top3 span,
-#board .rank.top3 b{
+.rank.top3,
+.rank.top3 span,
+.rank.top3 b{
   color:#4169C9 !important;
 }
 
-/* 상단 고정 아티스트와 일반 랭킹 구분선 */
-#board .rank.pinned-last{
-  border-bottom-width:6px;
+/* 상단 고정 아티스트 영역 */
+.artist-box{
+  border:3px solid #F7F9FF;
+  padding:14px 16px 4px;
+  margin-bottom:28px;
+  box-shadow:5px 5px 0 #4169C9;
+}
+
+.artist-box .rank:last-child{
+  border-bottom:0;
+}
+
+.artist-title{
+  font-weight:900;
+  letter-spacing:.12em;
 }
 
 .small{
@@ -507,6 +519,19 @@ h2{
 
   <div class="logo">
     HIGHEST RECORD
+  </div>
+
+  <!-- 아티스트 고정 영역 (항상 TOP 10 위에 표시) -->
+  <div class="artist-box">
+
+    <div class="artist-title">
+      ARTIST
+    </div>
+
+    <div id="artistBoard">
+      불러오는 중...
+    </div>
+
   </div>
 
   <h1 style="color:#fff">
@@ -922,6 +947,9 @@ async function showLeaderboard(){
   $('board').innerHTML =
     '불러오는 중...';
 
+  $('artistBoard').innerHTML =
+    '불러오는 중...';
+
 
   const {data,error} =
     await sb
@@ -951,6 +979,8 @@ async function showLeaderboard(){
 
     $('board').innerHTML = '';
 
+    $('artistBoard').innerHTML = '-';
+
     $('boardError').textContent =
       '랭킹을 불러오지 못했습니다.';
 
@@ -974,6 +1004,9 @@ async function showLeaderboard(){
     $('board').innerHTML =
       '아직 등록된 기록이 없습니다.';
 
+    $('artistBoard').innerHTML =
+      '아티스트 기록이 없습니다.';
+
     return;
 
   }
@@ -981,8 +1014,9 @@ async function showLeaderboard(){
 
   /*
     1) 전체 기록을 빠른 순으로 정렬해 실제 순위를 매김
-    2) 아티스트(is_artist = true)는 실제 순위 그대로 상단에 고정
-    3) 그 아래에는 실제 순위 10위 안의 일반 참가자를 표시
+    2) 아티스트(is_artist = true)는 실제 순위와 함께
+       별도의 ARTIST 영역에 항상 고정
+    3) TOP 10에는 전체 참가자의 실제 1~10위를 표시
     아티스트 판별은 Supabase에서 이메일 기준으로 처리하며,
     이메일은 이 페이지로 전달되지 않음.
   */
@@ -1002,22 +1036,13 @@ async function showLeaderboard(){
       r.is_artist === true
     );
 
-  const others =
-    ranked.filter(r =>
-      r.is_artist !== true &&
-      r.place <= 10
-    );
+  const rankRow = r => `
 
-
-  $('board').innerHTML =
-    [...artists, ...others].map((r,i) => `
-
-      <div class="rank${r.place <= 3 ? ' top3' : ''}${i === artists.length - 1 ? ' pinned-last' : ''}">
+      <div class="rank${r.place <= 3 ? ' top3' : ''}">
 
         <span>
           ${r.place}.
           ${escapeHtml(r.nickname)}
-          ${r.is_artist === true ? '<small class="small">ARTIST</small>' : ''}
         </span>
 
         <b>
@@ -1026,7 +1051,20 @@ async function showLeaderboard(){
 
       </div>
 
-    `).join('');
+    `;
+
+
+  /* 아티스트 고정 영역 */
+
+  $('artistBoard').innerHTML =
+    artists.map(rankRow).join('') ||
+    '아티스트 기록이 없습니다.';
+
+
+  /* TOP 10 표시 */
+
+  $('board').innerHTML =
+    ranked.slice(0, 10).map(rankRow).join('');
 
 }
 
