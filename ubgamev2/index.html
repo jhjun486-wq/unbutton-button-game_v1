@@ -466,9 +466,9 @@ h2{
   <div
     id="arena"
     class="arena"
-    data-version="lock-2"
+    data-version="lock-3"
     role="group"
-    aria-label="게임판 lock-2"
+    aria-label="게임판 lock-3"
   ></div>
 
 </section>
@@ -725,6 +725,13 @@ function lockTouch(e){
   }
 
   if(e.cancelable) e.preventDefault();
+
+  /* 여러 손가락이 동시에 닿은 터치는 기록하지 않음.
+     한 번에 단추 하나씩만 풀 수 있음. */
+  if(e.touches.length > 1){
+    pressed.clear();
+    return;
+  }
 
   for(const t of e.changedTouches){
 
