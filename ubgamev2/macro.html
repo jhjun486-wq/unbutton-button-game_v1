@@ -56,6 +56,13 @@ const sb = supabase.createClient(
 );
 const $ = id => document.getElementById(id);
 const REASON = {
+  impossible_time:'서버에서 잰 시간보다 기록이 더 김 (시간 조작)',
+  off_target:'단추가 없는 곳을 누름 (단추 크기나 위치를 바꾼 것으로 의심)',
+  clock_tamper:'화면 시계와 기기 시계가 다름 (시간 속도 조작 의심)',
+  replayed:'다른 판의 클릭 기록을 그대로 다시 보냄',
+  artist_email:'아티스트 이메일로 등록함 (본인인지 확인 필요)',
+  artist_name:'아티스트와 같은 닉네임을 사용함',
+  old_version:'업데이트 전에 열어 둔 화면에서 플레이함',
   under_1s:'1초 미만 기록이라 등록을 막음',
   keyboard_try:'키보드(Tab·Enter·Space)로 누르려고 함 (단추는 풀리지 않음)',
   mouse_try:'마우스로 누르려고 함 (단추는 풀리지 않음)',

@@ -435,6 +435,7 @@ h2{
   ></div>
 
   <button
+    id="startButton"
     class="btn"
     onclick="startGame()"
   >
@@ -466,9 +467,9 @@ h2{
   <div
     id="arena"
     class="arena"
-    data-version="guard-5"
+    data-version="guard-6"
     role="group"
-    aria-label="게임판 guard-5"
+    aria-label="게임판 guard-6"
   ></div>
 
 </section>
@@ -641,14 +642,16 @@ let count = 0;
 
 let record = 0;
 
-/* 매크로 확인용: 단추를 푼 시각(t), 단추 중심에서의 거리(c),
-   손가락을 대고 있던 시간(d) */
+/* 매크로 확인용: 누른 단추 번호, 시각, 좌표, 게임판 크기, 누른 시간.
+   기록은 이 정보를 바탕으로 서버가 계산함 */
 let trace = null;
 
-/* 이번 판의 서버 기록 번호 */
-let sessionReady = null;
+/* 이번 판의 서버 번호와 서버가 정한 단추 배치 */
+let session = null;
 
-let finishReady = null;
+let layout = [];
+
+let finishSaved = false;
 
 /* 단추를 푸는 함수. 화면의 단추에는 노출하지 않음 */
 const popDot = new WeakMap();
@@ -662,21 +665,18 @@ function noteAttempt(key, kind){
 
   trace[key]++;
 
-  if(trace[key] > 1 || !sessionReady) return;
+  if(trace[key] > 1 || !session) return;
 
-  sessionReady.then(id => {
-    if(id){
-      sb.rpc('log_attempt', {
-        p_session:id,
-        p_kind:kind
-      }).then(() => {}, () => {});
-    }
-  });
+  sb.rpc('log_attempt', {
+    p_session:session,
+    p_kind:kind
+  }).then(() => {}, () => {});
 
 }
 
 
-/* 서버에 시작을 남김. 통신이 끊기면 한 번 더 시도 */
+/* 서버에서 이번 판의 번호와 단추 배치를 받음.
+   통신이 끊기면 한 번 더 시도 */
 
 async function openSession(){
 
@@ -684,11 +684,11 @@ async function openSession(){
 
     try {
       const {data,error} =
-        await sb.rpc('start_game', {
+        await sb.rpc('start_play', {
           p_nickname:nickname
         });
 
-      if(!error && data) return data;
+      if(!error && data && data.dots.length === 30) return data;
     } catch(err) {}
 
   }
@@ -805,7 +805,7 @@ function lockTouch(e){
           dot,
           x:t.clientX,
           y:t.clientY,
-          at:performance.now()
+          at:e.timeStamp
         });
       }
 
@@ -824,7 +824,8 @@ function lockTouch(e){
         popDot.get(p.dot)(
           p.x,
           p.y,
-          performance.now() - p.at
+          e.timeStamp - p.at,
+          e.timeStamp
         );
       }
 
@@ -888,7 +889,7 @@ document.addEventListener(
    START GAME
 ========================= */
 
-function startGame(){
+async function startGame(){
 
   nickname =
     $('nicknameInput')
@@ -930,7 +931,36 @@ function startGame(){
   playBGM();
 
 
-  /* 게임 화면 */
+  /* 서버 준비가 끝나면 게임 화면으로 이동. 시간은 그 뒤부터 잼 */
+
+  const button = $('startButton');
+
+  if(button.disabled) return;
+
+  button.disabled = true;
+
+  $('nickError').textContent = '준비 중...';
+
+  const opened = await openSession();
+
+  button.disabled = false;
+
+  if(!opened){
+
+    $('nickError').textContent =
+      '연결이 불안정해요. 잠시 후 다시 눌러주세요.';
+
+    return;
+
+  }
+
+  $('nickError').textContent = '';
+
+  session = opened.id;
+
+  layout = opened.dots;
+
+  finishSaved = false;
 
   go('game');
 
@@ -956,9 +986,9 @@ function buildGame(){
   record = 0;
 
   trace = {
-    t:[],
-    c:[],
-    d:[],
+    taps:[],
+    first:0,
+    n:0,
     s:0,
     k:0,
     m:0,
@@ -967,12 +997,6 @@ function buildGame(){
       /Android|iPhone/.test(navigator.userAgent) &&
       /Win|MacIntel|Linux x86/.test(navigator.platform)
   };
-
-  finishReady = null;
-
-  /* 서버에도 시작 시각을 남김 */
-  sessionReady =
-    openSession();
 
   started =
     performance.now();
@@ -984,7 +1008,7 @@ function buildGame(){
 
   /* 30개의 단추 생성 */
 
-  for(let i = 0; i < 30; i++){
+  for(let i = 0; i < layout.length; i++){
 
     const b =
       document.createElement('button');
@@ -1003,13 +1027,13 @@ function buildGame(){
     b.textContent = '';
 
 
-    /* 랜덤 위치 */
+    /* 서버가 정한 랜덤 위치 */
 
     b.style.left =
-      (Math.random() * 88 + 4) + '%';
+      layout[i][0] + '%';
 
     b.style.top =
-      (Math.random() * 88 + 4) + '%';
+      layout[i][1] + '%';
 
 
     /* 키보드로 선택되지 않게 함 */
@@ -1039,29 +1063,26 @@ function buildGame(){
 
     /* 단추 풀기 */
 
-    const pop = (x, y, held) => {
+    const pop = (x, y, held, stamp) => {
 
       if(!b.isConnected) return;
 
       const box =
         a.getBoundingClientRect();
 
-      trace.t.push(
-        Math.round(performance.now() - started)
-      );
+      if(!trace.taps.length) trace.first = stamp;
 
-      trace.d.push(
+      trace.n = Math.round(stamp - trace.first);
+
+      trace.taps.push([
+        i,
+        Math.round(performance.now() - started),
+        Math.round(x - box.left - a.clientLeft),
+        Math.round(y - box.top - a.clientTop),
+        a.clientWidth,
+        a.clientHeight,
         Math.round(held * 10) / 10
-      );
-
-      trace.c.push(
-        Math.round(
-          Math.hypot(
-            x - (box.left + a.clientLeft + b.offsetLeft + 28),
-            y - (box.top + a.clientTop + b.offsetTop + 28)
-          ) * 10
-        ) / 10
-      );
+      ]);
 
       const sfx =
         $('buttonSfx');
@@ -1147,10 +1168,8 @@ function finish(){
 
   record =
     Number(
-      (
-        (performance.now() - started)
-        / 1000
-      ).toFixed(2)
+      (trace.taps[trace.taps.length - 1][1] / 1000)
+        .toFixed(2)
     );
 
 
@@ -1164,8 +1183,7 @@ function finish(){
 
   /* 서버에 종료 시각과 클릭 간격을 남김 */
 
-  finishReady =
-    sendFinish(sessionReady, record, trace);
+  sendFinish();
 
 
   /*
@@ -1182,28 +1200,44 @@ function finish(){
 }
 
 
-async function sendFinish(ready, seconds, data){
+let finishing = null;
 
-  const id = await ready;
+function sendFinish(){
 
-  if(!id) return null;
+  if(finishSaved) return Promise.resolve(true);
 
-  for(let i = 0; i < 2; i++){
+  if(finishing) return finishing;
 
-    try {
-      const {error} =
-        await sb.rpc('finish_game', {
-          p_session:id,
-          p_seconds:seconds,
-          p_trace:data
-        });
+  const id = session;
 
-      if(!error) return id;
-    } catch(err) {}
+  const {taps,n,s,k,m,w,e} = trace;
 
-  }
+  finishing = (async () => {
 
-  return id;
+    for(let i = 0; i < 3; i++){
+
+      try {
+        const {error} =
+          await sb.rpc('finish_play', {
+            p_session:id,
+            p_data:{taps,n,s,k,m,w,e}
+          });
+
+        if(!error){
+          finishSaved = true;
+          return true;
+        }
+      } catch(err) {}
+
+    }
+
+    return false;
+
+  })().finally(() => {
+    finishing = null;
+  });
+
+  return finishing;
 
 }
 
@@ -1251,23 +1285,16 @@ async function submitScore(){
       이메일 하나당 최고 기록 하나만 유지.
       중복 방지와 기록 비교는 Supabase RPC에서 처리.
     */
-    const session = await finishReady;
+    if(!trace || count !== 30 || !(await sendFinish())){
+      throw new Error('게임 정보를 보내지 못했습니다.');
+    }
 
-    let { data, error } = await sb.rpc('submit_score_v2', {
+    /* 기록 숫자는 보내지 않음. 서버가 계산한 값만 사용 */
+    const { data, error } = await sb.rpc('submit_play', {
       p_nickname: nickname,
       p_email: email,
-      p_session: session,
-      p_seconds: record
+      p_session: session
     });
-
-    /* 서버에 새 함수가 아직 설치되지 않았으면 기존 방식 사용 */
-    if(error && error.code === 'PGRST202'){
-      ({ data, error } = await sb.rpc('submit_score', {
-        p_nickname: nickname,
-        p_email: email,
-        p_seconds: record
-      }));
-    }
 
     if(error) throw error;
 
@@ -1302,7 +1329,7 @@ async function submitScore(){
     console.error('기록 등록 오류:', error);
 
     $('infoError').textContent =
-      '기록 등록에 실패했습니다. Supabase 프로젝트와 설정을 확인해주세요.';
+      '연결이 불안정해 등록하지 못했어요. 잠시 후 다시 눌러주세요.';
   } finally {
     if(submitButton) submitButton.disabled = false;
   }
