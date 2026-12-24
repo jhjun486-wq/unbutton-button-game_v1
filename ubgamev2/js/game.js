@@ -6,7 +6,7 @@ import {
   submitPlay,
   logAttempt,
   loadLeaderboard
-} from './api.js?v=7';
+} from './api.js?v=8';
 
 
 /* =========================
@@ -316,6 +316,26 @@ async function startGame(){
 }
 
 
+/* 화면을 확대해도 단추가 상대적으로 커지지 않게 함.
+   보통 휴대폰 화면에서는 항상 56px */
+
+function sizeDots(){
+
+  const size =
+    56 * Math.min(1, $('arena').clientWidth / 276) + 'px';
+
+  document
+    .querySelectorAll('.dot')
+    .forEach(b => {
+      b.style.width = size;
+      b.style.height = size;
+    });
+
+}
+
+window.addEventListener('resize', sizeDots);
+
+
 /* =========================
    BUILD GAME
 ========================= */
@@ -476,6 +496,9 @@ function buildGame(){
     a.appendChild(b);
 
   }
+
+
+  sizeDots();
 
 
   /* 기존 타이머 제거 */
