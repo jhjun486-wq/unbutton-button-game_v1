@@ -39,6 +39,7 @@ ul{margin:10px 0;padding-left:20px}
 <div id="panel" hidden>
   <div class="row" style="margin-bottom:14px">
     <button id="tabS">의심 기록</button>
+    <button id="tabZ" class="alt">작은 화면</button>
     <button id="tabA" class="alt">전체 기록</button>
     <button id="reload" class="alt">새로고침</button>
     <button id="out" class="alt">로그아웃</button>
@@ -57,7 +58,7 @@ const sb = supabase.createClient(
 const $ = id => document.getElementById(id);
 let REASON = {};
 const STATUS = {held:'확인 대기', passed:'랭킹에 등록됨', approved:'승인함', rejected:'제외함', blocked:'등록 차단됨', open:'기록을 등록하지 않음'};
-let only = true;
+let tab = 'S';
 
 function el(tag, cls, text){
   const n = document.createElement(tag);
@@ -73,14 +74,15 @@ function show(inside){
 }
 
 async function load(){
-  $('tabS').className = only ? '' : 'alt';
-  $('tabA').className = only ? 'alt' : '';
+  ['S','Z','A'].forEach(t => { $('tab' + t).className = t === tab ? '' : 'alt'; });
   $('msg').textContent = '불러오는 중...';
   if(!Object.keys(REASON).length){
     const labels = await sb.rpc('admin_reason_labels');
     if(labels.data) REASON = labels.data;
   }
-  const {data, error} = await sb.rpc('admin_list_plays', {p_only_suspicious:only});
+  const {data, error} = tab === 'Z'
+    ? await sb.rpc('admin_list_small')
+    : await sb.rpc('admin_list_plays', {p_only_suspicious:tab === 'S'});
   if(error){
     $('list').replaceChildren();
     $('msg').textContent =
@@ -92,7 +94,7 @@ async function load(){
   const waiting = data.filter(d => d.status === 'held').length;
   $('msg').textContent = data.length
     ? `${data.length}건, 확인 대기 ${waiting}건`
-    : (only ? '의심 기록이 없습니다.' : '등록된 기록이 없습니다.');
+    : ({S:'의심 기록이 없습니다.', Z:'작은 화면 기록이 없습니다.', A:'등록된 기록이 없습니다.'})[tab];
   $('list').replaceChildren(...data.map(card));
 }
 
@@ -122,6 +124,7 @@ function card(d){
     c.append(bars);
   }
   if(d.trace && d.trace.sv != null && d.seconds != null) c.append(el('div', 'sub', `서버에서 잰 시간 ${Number(d.trace.sv).toFixed(3)}초 (기록과 ${(d.trace.sv - d.seconds).toFixed(3)}초 차이)`));
+  if(d.trace && Array.isArray(d.trace.z)) c.append(el('div', 'sub', `게임판 크기 ${Number(d.trace.z[0])}×${Number(d.trace.z[1])} (보통 휴대폰은 350×470 정도)`));
   if(d.trace && d.trace.m > 0) c.append(el('div', 'sub', `마우스 클릭 시도 ${Number(d.trace.m)}번 (차단됨)`));
   if(d.trace && d.trace.k > 0) c.append(el('div', 'sub', `키보드 입력 시도 ${Number(d.trace.k)}번 (차단됨)`));
 
@@ -156,8 +159,7 @@ $('login').onsubmit = async e => {
   if(error){ $('msg').textContent = '로그인하지 못했습니다. 이메일과 비밀번호를 확인해주세요.'; return; }
   show(true); load();
 };
-$('tabS').onclick = () => { only = true; load(); };
-$('tabA').onclick = () => { only = false; load(); };
+['S','Z','A'].forEach(t => { $('tab' + t).onclick = () => { tab = t; load(); }; });
 $('reload').onclick = load;
 $('out').onclick = async () => { await sb.auth.signOut({scope:'local'}); show(false); $('msg').textContent = ''; };
 

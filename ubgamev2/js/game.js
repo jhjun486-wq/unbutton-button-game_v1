@@ -6,7 +6,7 @@ import {
   submitPlay,
   logAttempt,
   loadLeaderboard
-} from './api.js?v=9';
+} from './api.js?v=10';
 
 
 /* =========================
@@ -650,8 +650,12 @@ async function submitScore(){
     }
 
     if(data === 'held'){
+      const last = trace.taps[trace.taps.length - 1];
+
       $('infoError').textContent =
-        '기록이 접수됐어요. 운영진 확인 후 랭킹에 반영됩니다.';
+        last[4] < 240 || last[5] < 300
+          ? '화면이 작아 운영진 확인 후 랭킹에 반영됩니다. 휴대폰을 세로로 들고 확대 없이 하면 바로 등록돼요.'
+          : '기록이 접수됐어요. 운영진 확인 후 랭킹에 반영됩니다.';
       return;
     }
 
