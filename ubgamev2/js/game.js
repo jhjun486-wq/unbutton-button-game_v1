@@ -6,7 +6,7 @@ import {
   submitPlay,
   logAttempt,
   loadLeaderboard
-} from './api.js?v=8';
+} from './api.js?v=9';
 
 
 /* =========================
@@ -370,7 +370,7 @@ function buildGame(){
 
 
   $('timer').textContent =
-    '0.00s';
+    '0.000s';
 
 
   /* 30개의 단추 생성 */
@@ -515,7 +515,7 @@ function buildGame(){
         (
           (performance.now() - started)
           / 1000
-        ).toFixed(2) + 's';
+        ).toFixed(3) + 's';
 
     },20);
 
@@ -534,16 +534,16 @@ function finish(){
   record =
     Number(
       (trace.taps[trace.taps.length - 1][1] / 1000)
-        .toFixed(2)
+        .toFixed(3)
     );
 
 
   $('timer').textContent =
-    record.toFixed(2) + 's';
+    record.toFixed(3) + 's';
 
   // 게임 종료 화면에 플레이어의 실제 기록 표시
   $('myRecord').textContent =
-    nickname + '님의 기록: ' + record.toFixed(2) + '초';
+    nickname + '님의 기록: ' + record.toFixed(3) + '초';
 
 
   sendFinish();
@@ -774,7 +774,7 @@ async function showLeaderboard(){
         </span>
 
         <b>
-          ${Number(r.seconds).toFixed(2)}s
+          ${Number(r.seconds).toFixed(3)}s
         </b>
 
       </div>

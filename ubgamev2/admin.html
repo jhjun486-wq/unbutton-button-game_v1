@@ -105,7 +105,7 @@ async function loadScores(){
     $('table').innerHTML = '<table><thead><tr><th>순위</th><th>닉네임</th><th>이메일</th><th>기록</th><th>동의 시각</th><th>등록 시각</th><th>관리</th></tr></thead><tbody>'+
       data.map((r,i)=>`<tr>
         <td>${i+1}</td><td>${esc(r.nickname)}</td><td>${esc(r.email)}</td>
-        <td>${Number(r.seconds).toFixed(2)}s</td>
+        <td>${Number(r.seconds).toFixed(3)}s</td>
         <td>${esc(r.consent_at)}</td><td>${esc(r.created_at)}</td>
         <td><button class="btn danger" onclick="deleteScore(${Number(r.id)})">삭제</button></td>
       </tr>`).join('')+'</tbody></table>';
